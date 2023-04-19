@@ -13,8 +13,8 @@ services:
     command: poetry run uvicorn main:app --reload --workers 1 --host=0.0.0.0 --port 8000
     ports:
       - "8080:8000"
-    # volumes:
-    #   - $PWD/src:/src
+    env_file:
+      - .env.dev
     depends_on:
       - redis
 
