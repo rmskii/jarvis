@@ -1,8 +1,9 @@
 version: "3.9"
 services:
+  # TODO:  Memory overcommit must be enabled! Without it
   redis:
     image: redis/redis-stack-server:latest
-    container_name: jarvis0redis
+    container_name: jarvis-redis
     restart: always
     ports:
       - "6379:6379"
@@ -17,17 +18,18 @@ services:
       - "--save 6 10000"
       - "--requirepass ${REDIS_PASSWORD}"
   app:
-    image: jarvis0acr.azurecr.io/jarvis-api:latest
-    container_name: jarvis0api
-    build:
-      context: jarvis0context
+    image: jarvisgptacr.azurecr.io/jarvis_app:v1
+    container_name: jarvis-api
+    build: .
     restart: always
-    command: poetry run uvicorn main:app --workers 3 --host=0.0.0.0 --port 80
+    # TODO: --proxy-headers, nginx, domain attatch
+    command: uvicorn main:app --workers 3 --host=0.0.0.0 --port 80
     expose:
       - "80"
       - "443"
     ports:
       - "80:80"
+      - "443:443"
     env_file:
       - .env
     depends_on:
